@@ -1,0 +1,371 @@
+{
+  "commit": "7a5c69aae61393d4ac57b1ea7a0cd993f0b2a93e",
+  "dependencies": {},
+  "dirty": false,
+  "entries": {
+    "calendar": {
+      "api": {
+        "entry": -1,
+        "functions": 6,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "dayOrdinal",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "containsDay",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "calendarDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "lastDayOfMonth",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "weekday",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "calendar.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "calendar.zx",
+      "interface": "calendar.zx.d.ts",
+      "interface_sha256": "6236d8dfad4a51a1953a500faca459a452ac4562ca1f3ef9d0b98677fbbf2631",
+      "kind": "library",
+      "sha256": "8e4af9096737ed3d8370a93303a09e97d2c8a7a512f23fd100fc7c09046e511a",
+      "source": "calendar.ts"
+    },
+    "duration": {
+      "api": {
+        "entry": -1,
+        "functions": 2,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "durationText",
+                "type": "(arg0: number) => string"
+              }
+            ],
+            "id": "duration.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "duration.zx",
+      "interface": "duration.zx.d.ts",
+      "interface_sha256": "3b42fd23826fd9d0cbbdcd2b76fa9dc22ce783177acacd0e0b1e592ac158e385",
+      "kind": "library",
+      "sha256": "d757cf5e402e6c6ac0c42b2b6cce0d3d888b107a8e1085854bbe6781d5b2e07f",
+      "source": "duration.ts"
+    },
+    "month": {
+      "api": {
+        "entry": -1,
+        "functions": 9,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "dayOrdinal",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "containsDay",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "calendarDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "lastDayOfMonth",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "weekday",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "calendar.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "monthGrid",
+                "type": "(arg0: number, arg1?: number | void, arg2?: number | void) => { \"weeks\": Array<Array<number>>; \"leading\": number; \"days\": number; \"first\": number; \"month\": number; \"year\": number; }"
+              },
+              {
+                "name": "monthStart",
+                "type": "(arg0: number, arg1?: number | void) => number"
+              }
+            ],
+            "id": "month.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "month.zx",
+      "interface": "month.zx.d.ts",
+      "interface_sha256": "148eb6f20b9416b7dab6576c11a62a5b5f6a7692e6560fb4e4ada79b15c495bb",
+      "kind": "library",
+      "sha256": "4733ccb29b824656420abc22eed7096144163930a068e9b1051437142ec413e2",
+      "source": "month.ts"
+    },
+    "picker": {
+      "api": {
+        "entry": -1,
+        "functions": 6,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "pickerOffset",
+                "type": "(arg0: number, arg1: number, arg2: number) => number"
+              },
+              {
+                "name": "pickerStep",
+                "type": "(arg0: number, arg1: number, arg2: number, arg3: number) => number"
+              },
+              {
+                "name": "pickerPick",
+                "type": "(arg0: number, arg1: number, arg2: number) => number"
+              },
+              {
+                "name": "pickerPart",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "pickerClamp",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "picker.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "picker.zx",
+      "interface": "picker.zx.d.ts",
+      "interface_sha256": "5309c1b8424a78978306ee4fdca43e9b6b0438ec22a0f2545017ed2a943ae2ec",
+      "kind": "library",
+      "sha256": "346a2bae190f379ddd6fac3d9e94d63959f6452002c8f648a61c6e9349578a0d",
+      "source": "picker.ts"
+    },
+    "rfc3339": {
+      "api": {
+        "entry": -1,
+        "functions": 12,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "dayOrdinal",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "containsDay",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "calendarDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "lastDayOfMonth",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "weekday",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "calendar.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "parseUtc",
+                "type": "(arg0: string) => number"
+              },
+              {
+                "name": "formatUtc",
+                "type": "(arg0: number) => string"
+              }
+            ],
+            "id": "utc.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "parseRfc3339",
+                "type": "(arg0: string) => number"
+              }
+            ],
+            "id": "rfc3339.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "rfc3339.zx",
+      "interface": "rfc3339.zx.d.ts",
+      "interface_sha256": "c60045a727b28ad4213b399dcfb6d642549c03aff6615b32156ea05c0989bb06",
+      "kind": "library",
+      "sha256": "87852cee1ec0c450c92d4e834d547aca0a331d4177e9d4e19a53199f82bd80c2",
+      "source": "rfc3339.ts"
+    },
+    "time": {
+      "api": {
+        "entry": -1,
+        "functions": 15,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "dayOrdinal",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "containsDay",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "calendarDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "lastDayOfMonth",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "weekday",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "calendar.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "fromLocalMinute",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "dateText",
+                "type": "(arg0: number) => string"
+              },
+              {
+                "name": "clockMinute",
+                "type": "(arg0: string) => number"
+              },
+              {
+                "name": "clockText",
+                "type": "(arg0: number) => string"
+              },
+              {
+                "name": "today",
+                "type": "() => number"
+              },
+              {
+                "name": "localMinute",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "localDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "now",
+                "type": "() => number"
+              }
+            ],
+            "id": "time.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "time.zx",
+      "interface": "time.zx.d.ts",
+      "interface_sha256": "c995163392d8082a95866c85e4e0bf4a2bb17210d9feda8aa950979e102eaa09",
+      "kind": "library",
+      "sha256": "53fea7cce4eeccced00945effc959056862171c95f752e683bf254653a33a902",
+      "source": "time.ts"
+    },
+    "utc": {
+      "api": {
+        "entry": -1,
+        "functions": 10,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "dayOrdinal",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "containsDay",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "calendarDate",
+                "type": "(arg0: number) => number"
+              },
+              {
+                "name": "lastDayOfMonth",
+                "type": "(arg0: number, arg1: number) => number"
+              },
+              {
+                "name": "weekday",
+                "type": "(arg0: number) => number"
+              }
+            ],
+            "id": "calendar.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "parseUtc",
+                "type": "(arg0: string) => number"
+              },
+              {
+                "name": "formatUtc",
+                "type": "(arg0: number) => string"
+              }
+            ],
+            "id": "utc.ts"
+          }
+        ],
+        "services": [],
+        "view": -1
+      },
+      "file": "utc.zx",
+      "interface": "utc.zx.d.ts",
+      "interface_sha256": "2804f081e086cdc9a4cac6c2fb23ffd92cc6b86178a31a0ba58747f373e5b004",
+      "kind": "library",
+      "sha256": "bf57cbccc97a7988e4601e9ea5ad4189c412ccedfd2c7d9230463d8108087c28",
+      "source": "utc.ts"
+    }
+  },
+  "format": 1,
+  "name": "ziran/time",
+  "toolchain": {
+    "commit": "729d38c37d32d2508a46aa01551d04629ce0c31f",
+    "compiler_sha256": "9e5a987985393a644c3b7581817c11b4aa3708e283c6c0fe6d95170ae169230a",
+    "repository": "ziran/tao",
+    "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
+  }
+}
