@@ -1,5 +1,5 @@
 {
-  "commit": "7a5c69aae61393d4ac57b1ea7a0cd993f0b2a93e",
+  "commit": "04152de9026217aaef98de3fd06d6932292a9d15",
   "dependencies": {},
   "dirty": false,
   "entries": {
@@ -118,7 +118,7 @@
       },
       "file": "month.zx",
       "interface": "month.zx.d.ts",
-      "interface_sha256": "148eb6f20b9416b7dab6576c11a62a5b5f6a7692e6560fb4e4ada79b15c495bb",
+      "interface_sha256": "1e82886106edb75d700872c110fa4fbebe3c787808b5c58e2f57a41b1af92198",
       "kind": "library",
       "sha256": "4733ccb29b824656420abc22eed7096144163930a068e9b1051437142ec413e2",
       "source": "month.ts"
@@ -363,8 +363,8 @@
   "format": 1,
   "name": "ziran/time",
   "toolchain": {
-    "commit": "729d38c37d32d2508a46aa01551d04629ce0c31f",
-    "compiler_sha256": "9e5a987985393a644c3b7581817c11b4aa3708e283c6c0fe6d95170ae169230a",
+    "commit": "39b6b8b54309910287eb9a9ae21ae36cfbe7ecb0",
+    "compiler_sha256": "8807df313b44eb0c10745836a459ab4c3150498c7eb6cc76f0befff30ca21866",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
