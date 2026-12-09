@@ -1,5 +1,5 @@
 {
-  "commit": "04152de9026217aaef98de3fd06d6932292a9d15",
+  "commit": "7cd3f8b2353b68d20532d1d5fcdd90a1d8f5951f",
   "dependencies": {},
   "dirty": false,
   "entries": {
@@ -103,11 +103,11 @@
             "exports": [
               {
                 "name": "monthGrid",
-                "type": "(arg0: number, arg1?: number | void, arg2?: number | void) => { \"weeks\": Array<Array<number>>; \"leading\": number; \"days\": number; \"first\": number; \"month\": number; \"year\": number; }"
+                "type": "(arg0: number, arg1?: number | undefined, arg2?: number | undefined) => { \"weeks\": Array<Array<number>>; \"leading\": number; \"days\": number; \"first\": number; \"month\": number; \"year\": number; }"
               },
               {
                 "name": "monthStart",
-                "type": "(arg0: number, arg1?: number | void) => number"
+                "type": "(arg0: number, arg1?: number | undefined) => number"
               }
             ],
             "id": "month.ts"
@@ -118,9 +118,9 @@
       },
       "file": "month.zx",
       "interface": "month.zx.d.ts",
-      "interface_sha256": "1e82886106edb75d700872c110fa4fbebe3c787808b5c58e2f57a41b1af92198",
+      "interface_sha256": "ac650e665cbf7d615e997c9196bda260794bb545eba7f3e9180cb1a8f5269ff1",
       "kind": "library",
-      "sha256": "4733ccb29b824656420abc22eed7096144163930a068e9b1051437142ec413e2",
+      "sha256": "e897bd204e068af0f995bcd26781497ee2927e8e691391257902c3c7bc4a1182",
       "source": "month.ts"
     },
     "picker": {
@@ -363,8 +363,8 @@
   "format": 1,
   "name": "ziran/time",
   "toolchain": {
-    "commit": "39b6b8b54309910287eb9a9ae21ae36cfbe7ecb0",
-    "compiler_sha256": "8807df313b44eb0c10745836a459ab4c3150498c7eb6cc76f0befff30ca21866",
+    "commit": "62c1729ab6dea8c62a016c5e832598587e6605b0",
+    "compiler_sha256": "c76d86d2ce6106757d34e4fcce530e9e6c609cd65d0e76f847e9b61453833516",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
