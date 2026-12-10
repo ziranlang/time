@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-/* Date.now in the ZX builtin ABI. */
+/* Date.now in the builtin ABI. */
 enum { CLOCK_NOW = 18 };
 
 static double weekday(double day) {
