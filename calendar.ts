@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 // Calendar arithmetic uses day ordinals. Persisted dates are local YYYYMMDD values.
 export const weekday: (day: number) => number = native("time.weekday");

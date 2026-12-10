@@ -1,4 +1,4 @@
-import { native } from "ziran/host";
+import { native } from "ziran";
 
 // A negative one means no chosen time.
 export const pickerClamp: (value: number) => number = native("time.pickerClamp");
