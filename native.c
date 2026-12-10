@@ -3,9 +3,10 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
-/* These are the Date.now and localTime entries in the ZX builtin ABI. */
-enum { CLOCK_NOW = 18, LOCAL_TIME = 25 };
+/* Date.now in the ZX builtin ABI. */
+enum { CLOCK_NOW = 18 };
 
 static double weekday(double day) {
   double shifted = fmod(day + 3, 7);
@@ -208,29 +209,19 @@ static ZxValue format_utc(ZxRuntime *r, double milliseconds) {
   return zx_utf8(r, buffer);
 }
 
-static ZxValue part(ZxRuntime *r, ZxValue parts, const char *name) {
-  return zx_get(r, parts, zx_utf8(r, name));
+static double local_date(const struct tm *local) {
+  return (local->tm_year + 1900) * 10000.0 + (local->tm_mon + 1) * 100 + local->tm_mday;
 }
 
-static ZxValue local_time(ZxRuntime *r, double seconds) {
-  ZxValue value = zx_number(seconds);
-  return zx_call(r, zx_builtin(r, LOCAL_TIME), &value, 1);
-}
-
-static double local_date(ZxRuntime *r, ZxValue parts) {
-  return part(r, parts, "year").number * 10000 + part(r, parts, "month").number * 100 +
-         part(r, parts, "day").number;
-}
-
-static double local_minute(ZxRuntime *r, ZxValue parts) {
-  return part(r, parts, "hour").number * 60 + part(r, parts, "minute").number + 1;
+static double local_minute(const struct tm *local) {
+  return local->tm_hour * 60 + local->tm_min + 1;
 }
 
 static double now(ZxRuntime *r) {
   return floor(zx_call(r, zx_builtin(r, CLOCK_NOW), NULL, 0).number / 1000);
 }
 
-static double from_local_minute(ZxRuntime *r, double date, double minute) {
+static double from_local_minute(double date, double minute) {
   double day = day_ordinal(date);
   if (date < 10101 || calendar_date(day) != date || minute < 0 || minute >= 1440 ||
       minute != floor(minute)) {
@@ -238,10 +229,12 @@ static double from_local_minute(ZxRuntime *r, double date, double minute) {
   }
   double wall = day * 86400 + minute * 60, result = NAN;
   for (int i = -2; i <= 2; i++) {
-    double bias = part(r, local_time(r, wall + i * 86400), "offset").number;
+    struct tm local;
+    zx_local_time(wall + i * 86400, &local);
+    double bias = -(double)local.tm_gmtoff / 60;
     double candidate = wall + bias * 60;
-    ZxValue parts = local_time(r, candidate);
-    if (local_date(r, parts) == date && local_minute(r, parts) == minute + 1 &&
+    zx_local_time(candidate, &local);
+    if (local_date(&local) == date && local_minute(&local) == minute + 1 &&
         (isnan(result) || candidate < result)) {
       result = candidate;
     }
@@ -437,21 +430,29 @@ static ZxValue native_today(ZxRuntime *r, ZxValue self, const ZxValue *args,
   (void)self;
   (void)args;
   (void)count;
-  return zx_number(local_date(r, local_time(r, now(r))));
+  struct tm local;
+  zx_local_time(now(r), &local);
+  return zx_number(local_date(&local));
 }
 
 static ZxValue native_local_date(ZxRuntime *r, ZxValue self, const ZxValue *args,
                                  size_t count) {
+  (void)r;
   (void)self;
   double seconds = zx_check_number(args, count, 0, "time.localDate");
-  return zx_number(local_date(r, local_time(r, seconds)));
+  struct tm local;
+  zx_local_time(seconds, &local);
+  return zx_number(local_date(&local));
 }
 
 static ZxValue native_local_minute(ZxRuntime *r, ZxValue self, const ZxValue *args,
                                    size_t count) {
+  (void)r;
   (void)self;
   double seconds = zx_check_number(args, count, 0, "time.localMinute");
-  return zx_number(local_minute(r, local_time(r, seconds)));
+  struct tm local;
+  zx_local_time(seconds, &local);
+  return zx_number(local_minute(&local));
 }
 
 static ZxValue native_clock_text(ZxRuntime *r, ZxValue self, const ZxValue *args,
@@ -493,10 +494,11 @@ static ZxValue native_date_text(ZxRuntime *r, ZxValue self, const ZxValue *args,
 
 static ZxValue native_from_local_minute(ZxRuntime *r, ZxValue self, const ZxValue *args,
                                         size_t count) {
+  (void)r;
   (void)self;
   double date = zx_check_number(args, count, 0, "time.fromLocalMinute");
   double minute = zx_check_number(args, count, 1, "time.fromLocalMinute");
-  return zx_number(from_local_minute(r, date, minute));
+  return zx_number(from_local_minute(date, minute));
 }
 
 void zx_time_register(ZxRuntime *r, void *host) {
