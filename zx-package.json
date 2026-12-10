@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/time",
-  "description": "Generic Tao time module for portable ZX applications.",
+  "description": "Dates, calendars, durations and time pickers.",
   "entries": {
     "calendar": {
       "source": "calendar.ts",
