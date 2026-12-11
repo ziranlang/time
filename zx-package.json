@@ -31,8 +31,5 @@
       "source": "utc.ts",
       "kind": "library"
     }
-  },
-  "hosts": {
-    "native": "native.json"
   }
 }

@@ -1,4 +1,4 @@
-import { native } from "ziran";
+import { zx_time_month_grid, zx_time_month_start } from "./time.c";
 
 export interface Month {
   year: number;
@@ -11,10 +11,14 @@ export interface Month {
 
 // Offsets cross year boundaries without using a timezone.
 export const monthStart: (date: number, offset?: number) => number =
-  native("time.monthStart");
+  zx_time_month_start as (date: number, offset?: number) => number;
 
 export const monthGrid: (
   date: number,
   offset?: number,
   firstWeekday?: number
-) => Month = native("time.monthGrid");
+) => Month = zx_time_month_grid as (
+  date: number,
+  offset?: number,
+  firstWeekday?: number
+) => Month;
