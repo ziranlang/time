@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "ziran/time",
+  "license": "BSD-3-Clause",
   "description": "Dates, calendars, durations and time pickers.",
   "entries": {
     "calendar": {
@@ -31,5 +32,6 @@
       "source": "utc.ts",
       "kind": "library"
     }
-  }
+  },
+  "assets": ["LICENSE"]
 }
