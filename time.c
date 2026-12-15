@@ -1,3 +1,4 @@
+#include "gregorian.h"
 #include <math.h>
 #include <stddef.h>
 #include <ziran_value.h>
@@ -36,47 +37,6 @@ static double weekday(double day) {
   return shifted < 0 ? shifted + 7 : shifted;
 }
 
-static int last_day(double year, double month) {
-  if (month == 2) {
-    int leap = fmod(year, 4) == 0 && (fmod(year, 100) != 0 || fmod(year, 400) == 0);
-    return leap ? 29 : 28;
-  }
-  return month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31;
-}
-
-/* Converts a day ordinal to a proleptic Gregorian YYYYMMDD value. */
-static double calendar_date(double day) {
-  double shifted = day + 719468;
-  double era = floor(shifted / 146097);
-  double day_of_era = shifted - era * 146097;
-  double year_of_era = floor((day_of_era - floor(day_of_era / 1460) +
-                              floor(day_of_era / 36524) - floor(day_of_era / 146096)) /
-                             365);
-  double year = year_of_era + era * 400;
-  double day_of_year = day_of_era - (365 * year_of_era + floor(year_of_era / 4) -
-                                     floor(year_of_era / 100));
-  double month_index = floor((5 * day_of_year + 2) / 153);
-  double month_day = day_of_year - floor((153 * month_index + 2) / 5) + 1;
-  double month = month_index + 3;
-  if (month > 12) {
-    month -= 12;
-    year++;
-  }
-  return year * 10000 + month * 100 + month_day;
-}
-
-/* Converts a Gregorian YYYYMMDD date to a day ordinal. */
-static double day_ordinal(double date) {
-  double month = fmod(floor(date / 100), 100);
-  double year = floor(date / 10000) - (month <= 2 ? 1 : 0);
-  double era = floor(year / 400);
-  double year_of_era = year - era * 400;
-  double month_index = month + (month > 2 ? -3 : 9);
-  double day_of_year = floor((153 * month_index + 2) / 5) + fmod(date, 100) - 1;
-  return era * 146097 + year_of_era * 365 + floor(year_of_era / 4) -
-         floor(year_of_era / 100) + day_of_year - 719468;
-}
-
 static double contains_day(double bits, double index) {
   while (index > 0 && bits != 0 && bits != -1 && bits - bits == 0) {
     bits = floor(bits / 2);
@@ -89,7 +49,7 @@ static double month_start(double date, double offset) {
   double year = floor(date / 10000), month = fmod(floor(date / 100), 100);
   double day = fmod(date, 100);
   if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 ||
-      day > last_day(year, month) || date != floor(date)) {
+      day > ziran_days_in_month(year, month) || date != floor(date)) {
     return 0;
   }
   double index = year * 12 + month - 1 + offset;
@@ -251,7 +211,7 @@ static zx_value format_utc(double milliseconds) {
     return zxv_string("");
   }
   double ordinal = floor(milliseconds / 86400000);
-  int date = (int)calendar_date(ordinal);
+  int date = (int)ziran_calendar_date(ordinal);
   int time = (int)(milliseconds - ordinal * 86400000);
   int seconds = time / 1000, fraction = time % 1000;
   zx_value text = zxv_concat(four_digit(date / 10000), zxv_string("-"));
@@ -287,9 +247,9 @@ static double local_minute_value(zx_value local) {
 /* Uses the first occurrence of a repeated wall time and rejects a skipped
  * time. Platform zone data decides historical offsets on every runner. */
 static double from_local_minute(double date, double minute) {
-  double day = day_ordinal(date);
-  if (date < 10101 || calendar_date(day) != date || minute < 0 || minute >= 1440 ||
-      minute != floor(minute)) {
+  double day = ziran_day_ordinal(date);
+  if (date < 10101 || ziran_calendar_date(day) != date || minute < 0 ||
+      minute >= 1440 || minute != floor(minute)) {
     return undefined_number();
   }
   double wall = day * 86400 + minute * 60, result = undefined_number();
@@ -363,11 +323,11 @@ zx_value zx_time_weekday(zx_value day) {
 zx_value zx_time_last_day(zx_value year, zx_value month) {
   double year_number = checked_number(year, 0, "time.lastDayOfMonth");
   double month_number = checked_number(month, 1, "time.lastDayOfMonth");
-  return zxv_number(last_day(year_number, month_number));
+  return zxv_number(ziran_days_in_month(year_number, month_number));
 }
 
 zx_value zx_time_calendar_date(zx_value day) {
-  return zxv_number(calendar_date(checked_number(day, 0, "time.calendarDate")));
+  return zxv_number(ziran_calendar_date(checked_number(day, 0, "time.calendarDate")));
 }
 
 zx_value zx_time_contains_day(zx_value mask, zx_value index) {
@@ -377,7 +337,7 @@ zx_value zx_time_contains_day(zx_value mask, zx_value index) {
 }
 
 zx_value zx_time_day_ordinal(zx_value date) {
-  return zxv_number(day_ordinal(checked_number(date, 0, "time.dayOrdinal")));
+  return zxv_number(ziran_day_ordinal(checked_number(date, 0, "time.dayOrdinal")));
 }
 
 zx_value zx_time_duration_text(zx_value seconds) {
@@ -409,8 +369,8 @@ zx_value zx_time_month_grid(zx_value date, zx_value offset, zx_value first_weekd
   double days = 0, leading = 0;
   zx_value weeks = zxv_array();
   if (first) {
-    days = last_day(year, month);
-    leading = fmod(weekday(day_ordinal(first)) - first_weekday_number + 7, 7);
+    days = ziran_days_in_month(year, month);
+    leading = fmod(weekday(ziran_day_ordinal(first)) - first_weekday_number + 7, 7);
     double rows = ceil((leading + days) / 7);
     for (double row = 0; row < rows; row++) {
       zx_value cells = zxv_array();
