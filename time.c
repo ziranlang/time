@@ -1,3 +1,4 @@
+#include "../text/diagnostic.h"
 #include "gregorian.h"
 #include <math.h>
 #include <stddef.h>
@@ -265,38 +266,13 @@ static double from_local_minute(double date, double minute) {
   return result;
 }
 
-/* Report values the way the native diagnostics named them. */
-static const char *type_name(zx_value value) {
-  if (zxv_is_number(value)) {
-    return "number";
-  }
-  if (zxv_is_string(value)) {
-    return "string";
-  }
-  if (zxv_is_array(value)) {
-    return "table";
-  }
-  if (zxv_equal(value, zxv_null()) ||
-      zxv_equal(zxv_typeof(value), zxv_string("undefined"))) {
-    return "nil";
-  }
-  zx_value type = zxv_typeof(value);
-  if (zxv_equal(type, zxv_string("boolean"))) {
-    return "boolean";
-  }
-  if (zxv_equal(type, zxv_string("function"))) {
-    return "function";
-  }
-  return "table";
-}
-
 static double checked_number(zx_value value, double index, const char *name) {
   if (!zxv_is_number(value)) {
     zx_value message = zxv_concat(zxv_string("bad argument #"), number_text(index + 1));
     message = zxv_concat(message, zxv_string(" to '"));
     message = zxv_concat(message, zxv_string(name));
     message = zxv_concat(message, zxv_string("' (number expected, got "));
-    message = zxv_concat(message, zxv_string(type_name(value)));
+    message = zxv_concat(message, zxv_string(zx_text_type_name(value)));
     zxv_throw(zxv_concat(message, zxv_string(")")));
   }
   return zxv_as_number(value);

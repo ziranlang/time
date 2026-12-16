@@ -3,6 +3,9 @@
   "name": "ziran/time",
   "license": "BSD-3-Clause",
   "description": "Dates, calendars, durations and time pickers.",
+  "dependencies": {
+    "ziran/text": "ad2bdac38d257953978297380171943163a2c418"
+  },
   "entries": {
     "calendar": {
       "source": "calendar.ts",
