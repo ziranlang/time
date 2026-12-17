@@ -36,6 +36,6 @@
       "kind": "library"
     }
   },
-  "hosts": { "include": ["gregorian.h"] },
+  "hosts": { "include": ["gregorian.h", "zone.h"] },
   "assets": ["LICENSE"]
 }

@@ -1,5 +1,6 @@
 #include "../text/diagnostic.h"
 #include "gregorian.h"
+#include "zone.h"
 #include <math.h>
 #include <stddef.h>
 #include <ziran_value.h>
@@ -245,6 +246,12 @@ static double local_minute_value(zx_value local) {
   return local_field(local, "hour") * 60 + local_field(local, "minute") + 1;
 }
 
+/* Platform zone data supplies the offset east of UTC at an instant. */
+static double local_offset_seconds(void *context, double utc) {
+  (void)context;
+  return -local_field(zxv_local_time(utc), "offset") * 60;
+}
+
 /* Uses the first occurrence of a repeated wall time and rejects a skipped
  * time. Platform zone data decides historical offsets on every runner. */
 static double from_local_minute(double date, double minute) {
@@ -253,17 +260,12 @@ static double from_local_minute(double date, double minute) {
       minute >= 1440 || minute != floor(minute)) {
     return undefined_number();
   }
-  double wall = day * 86400 + minute * 60, result = undefined_number();
-  for (int i = -2; i <= 2; i++) {
-    double bias = local_field(zxv_local_time(wall + i * 86400), "offset");
-    double candidate = wall + bias * 60;
-    zx_value local = zxv_local_time(candidate);
-    if (local_date_value(local) == date && local_minute_value(local) == minute + 1 &&
-        (result != result || candidate < result)) {
-      result = candidate;
-    }
+  double earliest, latest;
+  if (!ziran_zone_instants(day * 86400 + minute * 60, local_offset_seconds, NULL,
+                           &earliest, &latest)) {
+    return undefined_number();
   }
-  return result;
+  return earliest;
 }
 
 static double checked_number(zx_value value, double index, const char *name) {
