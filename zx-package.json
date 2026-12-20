@@ -27,6 +27,10 @@
       "source": "rfc3339.ts",
       "kind": "library"
     },
+    "sky": {
+      "source": "sky.ts",
+      "kind": "library"
+    },
     "time": {
       "source": "time.ts",
       "kind": "library"
