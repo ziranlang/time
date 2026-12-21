@@ -1,0 +1,7 @@
+{
+  "register": "zx_time_register",
+  "native": { "sources": ["clock-host.c"] },
+  "windows": { "sources": ["clock-host.c"] },
+  "android": { "sources": ["clock-host.c"] },
+  "web": { "sources": ["clock-host.c"] }
+}

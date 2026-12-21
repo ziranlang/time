@@ -9,6 +9,8 @@ import {
   zx_time_today
 } from "./time.c";
 
+export { monotonicMilliseconds } from "./clock.c";
+
 export const now: () => number = zx_time_now as () => number;
 
 export const localDate: (seconds: number) => number = zx_time_local_date as (

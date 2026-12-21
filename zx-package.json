@@ -11,6 +11,10 @@
       "source": "calendar.ts",
       "kind": "library"
     },
+    "clock": {
+      "source": "clock.c",
+      "kind": "library"
+    },
     "duration": {
       "source": "duration.ts",
       "kind": "library"
@@ -40,6 +44,9 @@
       "kind": "library"
     }
   },
-  "hosts": { "include": ["gregorian.h", "zone.h"] },
+  "hosts": {
+    "native": "native.json",
+    "include": ["gregorian.h", "zone.h", "clock-host.h"]
+  },
   "assets": ["LICENSE"]
 }
