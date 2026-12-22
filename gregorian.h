@@ -82,6 +82,16 @@ static inline void ziran_ord_to_ymd(long long n, int *y, int *m, int *d) {
  * so callers can normalize overflowing fields and range-check the result. */
 static inline double ziran_days_from_civil(double year, int month, double day) {
   static const int before[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+  if (year >= -1000000 && year <= 1000000) {
+    /* Whole numbers suffice here. A year moved up by full 400-year cycles is
+     * positive, so each division rounds down. */
+    int shifted = (int)year + 1000400, past = shifted - 1;
+    int count = 365 * shifted + past / 4 - past / 100 + past / 400 + before[month - 1];
+    if (month > 2 && shifted % 4 == 0 && (shifted % 100 != 0 || shifted % 400 == 0)) {
+      count++;
+    }
+    return (double)count - 366108125 + day;
+  }
   double previous = year - 1;
   double days = 365 * (year - 1970) + floor(previous / 4) - floor(previous / 100) +
                 floor(previous / 400) - 477;
@@ -95,6 +105,18 @@ static inline double ziran_days_from_civil(double year, int month, double day) {
 /* The proleptic Gregorian date of an integral day count from 1970-01-01. */
 static inline void ziran_civil_from_days(double days, double *year, int *month,
                                          int *day) {
+  if (days >= -400000000 && days <= 400000000) {
+    /* As above: 3000 cycles of 400 years make every division positive. */
+    int shifted = (int)days + 719468 + 3000 * 146097;
+    int era = shifted / 146097, rest = shifted - era * 146097;
+    int past = (rest - rest / 1460 + rest / 36524 - rest / 146096) / 365;
+    int of_year = rest - (365 * past + past / 4 - past / 100);
+    int index = (5 * of_year + 2) / 153;
+    *day = of_year - (153 * index + 2) / 5 + 1;
+    *month = index < 10 ? index + 3 : index - 9;
+    *year = past + (era - 3000) * 400 + (index >= 10);
+    return;
+  }
   double date = ziran_calendar_date(days);
   *year = floor(date / 10000);
   int tail = (int)(date - *year * 10000);
