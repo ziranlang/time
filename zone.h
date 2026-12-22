@@ -17,11 +17,17 @@ static inline int ziran_zone_instants(double local, ZiranZoneOffset offset,
          after = offset(context, local + 86400);
   double first = local - before, second = local - after;
   int count = 0;
+  /* No zone has ever changed its offset and changed it back within the two days
+   * between the probes; the shortest such time in the zone database is four. */
+  if (before == after) {
+    *earliest = *latest = first;
+    return 1;
+  }
   if (offset(context, first) == before) {
     *earliest = *latest = first;
     count = 1;
   }
-  if (after != before && offset(context, second) == after) {
+  if (offset(context, second) == after) {
     if (!count || second < *earliest) {
       *earliest = second;
     }
