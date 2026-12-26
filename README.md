@@ -44,3 +44,18 @@ The portable subset uses the RFC rules directly. The SDK coverage probes use
 date-fns 4.1.0, Day.js 1.11.13, Luxon 3.6.1 and Pendulum 3.1.0 (MIT),
 python-dateutil 2.9.0 (Apache-2.0 or BSD) and CPython 3.13.5 (PSF) as test
 references only. No upstream implementation is bundled.
+
+## Linux clock requests
+
+`clockRequest` uses the system POSIX clock and pthread APIs directly. CPython
+3.13.5 (PSF) is the comparison oracle. No upstream code is copied. Operations
+0 and 1 read a clock ID or its resolution. Operation 2 sets a clock using
+whole seconds and nanoseconds, subject to host permissions. Results start
+with zero and carry separate seconds and nanoseconds to retain precision.
+Errors return the system error number and message. Operations 3 and 4 read
+the standard and daylight zone names, with 4 first calling `tzset`. Operation
+5 returns the CPU clock ID of the current thread. Only the current live
+pthread handle can be validated safely. Other handles return ESRCH.
+
+Run `./ziran run modules/time/tests/posix.ts` on Linux to read the current
+thread clock. Python probes use an invalid clock ID for setter errors.
