@@ -14,3 +14,33 @@ algorithms and their existing public APIs remain in their established C99 files.
 
 From the SDK checkout, run `./ziran run modules/time/tests/clock.ts` to exercise
 the direct entry and the existing `time` import on the real host.
+
+## Civil dates and intervals
+
+The `civil` entry takes Gregorian `YYYYMMDD` integers from 0001-01-01 through
+9999-12-31. `addDays` counts calendar days. `addMonths` clamps to the last
+valid day. `isoWeekDate` returns `YYYYWWD` with Monday equal to 1. `overlap`
+returns the length of the intersection of two half-open numeric intervals.
+Invalid dates, reversed intervals and out-of-range results return NaN.
+
+`occurrence(start, frequency, interval, index)` implements date-only DAILY,
+WEEKLY, MONTHLY and YEARLY expansion with a positive integer interval.
+Index zero is DTSTART. Invalid dates are skipped as required by RFC 5545
+§3.3.10. This entry does not parse RRULE strings or BY* clauses.
+`zx_time_local_instant` in `time.c` resolves the host zone's zero-based
+minute of day to Unix seconds. Fold 0 chooses the earlier occurrence, fold 1
+the later one. A gap returns NaN.
+
+```ts
+import { addMonths, occurrence } from "ziran/time/civil";
+const clamped = addMonths(20240131, 1); // 20240229
+const next = occurrence(20240131, "MONTHLY", 1, 1); // 20240331
+```
+
+The existing Gregorian and zone headers supply the arithmetic and transition
+resolution. libical 3 (MPL-2.0 or LGPL-2.1) provides a much broader native
+calendar engine and would bring its own parsing and timezone dependencies.
+The portable subset uses the RFC rules directly. The SDK coverage probes use
+date-fns 4.1.0, Day.js 1.11.13, Luxon 3.6.1 and Pendulum 3.1.0 (MIT),
+python-dateutil 2.9.0 (Apache-2.0 or BSD) and CPython 3.13.5 (PSF) as test
+references only. No upstream implementation is bundled.

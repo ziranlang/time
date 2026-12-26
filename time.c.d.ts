@@ -62,3 +62,9 @@ export declare function zx_time_clock_minute(text: string): number;
 export declare function zx_time_date_text(date: number): string;
 
 export declare function zx_time_from_local_minute(date: number, minute: number): number;
+
+export declare function zx_time_local_instant(
+  date: number,
+  minute: number,
+  fold: number
+): number;

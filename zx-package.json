@@ -11,6 +11,10 @@
       "source": "calendar.ts",
       "kind": "library"
     },
+    "civil": {
+      "source": "civil.c",
+      "kind": "library"
+    },
     "clock": {
       "source": "clock.c",
       "kind": "library"

@@ -78,8 +78,6 @@ static double picker_pick(double minute, double column, double row) {
   return column == 0 ? row * 60 + fmod(minute, 60) : floor(minute / 60) * 60 + row;
 }
 
-static const int month_lengths[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-
 static double unit(zx_value text, double at) {
   return at < zxv_length(text) ? zxv_char_code(text, at) : 0;
 }
@@ -105,18 +103,11 @@ static double timestamp_base(zx_value text) {
   int year = digits(text, 0, 4), month = digits(text, 5, 7), day = digits(text, 8, 10);
   int hour = digits(text, 11, 13), minute = digits(text, 14, 16),
       second = digits(text, 17, 19);
-  int leap = month == 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-  if (year < 1 || month < 1 || month > 12 || day < 1 ||
-      day > month_lengths[month - 1] + leap || hour < 0 || hour > 23 || minute < 0 ||
-      minute > 59 || second < 0 || second > 59) {
+  if (year < 1 || day < 1 || day > ziran_days_in_month(year, month) || hour < 0 ||
+      hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
     return undefined_number();
   }
-  year -= month <= 2;
-  int era = year / 400;
-  int year_of_era = year % 400;
-  int month_index = month + (month > 2 ? -3 : 9);
-  int ordinal = era * 146097 + year_of_era * 365 + year_of_era / 4 - year_of_era / 100 +
-                (153 * month_index + 2) / 5 + day - 1 - 719468;
+  double ordinal = ziran_days_from_civil(year, month, day);
   return ordinal * 86400000.0 + (hour * 3600 + minute * 60 + second) * 1000.0;
 }
 
@@ -254,7 +245,7 @@ static double local_offset_seconds(void *context, double utc) {
 
 /* Uses the first occurrence of a repeated wall time and rejects a skipped
  * time. Platform zone data decides historical offsets on every runner. */
-static double from_local_minute(double date, double minute) {
+static double from_local_minute(double date, double minute, int fold) {
   double day = ziran_day_ordinal(date);
   if (date < 10101 || ziran_calendar_date(day) != date || minute < 0 ||
       minute >= 1440 || minute != floor(minute)) {
@@ -265,7 +256,7 @@ static double from_local_minute(double date, double minute) {
                            &earliest, &latest)) {
     return undefined_number();
   }
-  return earliest;
+  return fold ? latest : earliest;
 }
 
 static double checked_number(zx_value value, double index, const char *name) {
@@ -477,5 +468,16 @@ zx_value zx_time_date_text(zx_value date) {
 zx_value zx_time_from_local_minute(zx_value date, zx_value minute) {
   double date_number = checked_number(date, 0, "time.fromLocalMinute");
   double minute_number = checked_number(minute, 1, "time.fromLocalMinute");
-  return zxv_number(from_local_minute(date_number, minute_number));
+  return zxv_number(from_local_minute(date_number, minute_number, 0));
+}
+
+/* A skipped local minute has no instant. Fold 1 selects the later occurrence. */
+zx_value zx_time_local_instant(zx_value date, zx_value minute, zx_value fold) {
+  double choice = checked_number(fold, 2, "time.localInstant");
+  if (choice != 0 && choice != 1) {
+    return zxv_number(undefined_number());
+  }
+  return zxv_number(from_local_minute(checked_number(date, 0, "time.localInstant"),
+                                      checked_number(minute, 1, "time.localInstant"),
+                                      choice == 1));
 }
