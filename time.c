@@ -95,7 +95,7 @@ static int digits(zx_value text, double from, double end) {
 }
 
 /* UTC and RFC 3339 both validate bounded civil calendar fields. */
-static double timestamp_base(zx_value text) {
+static double timestamp_base(zx_value text, int permit_leap) {
   if (zxv_length(text) < 19 || (int)unit(text, 4) != '-' || (int)unit(text, 7) != '-' ||
       (int)unit(text, 13) != ':' || (int)unit(text, 16) != ':') {
     return undefined_number();
@@ -104,7 +104,8 @@ static double timestamp_base(zx_value text) {
   int hour = digits(text, 11, 13), minute = digits(text, 14, 16),
       second = digits(text, 17, 19);
   if (year < 1 || day < 1 || day > ziran_days_in_month(year, month) || hour < 0 ||
-      hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
+      hour > 23 || minute < 0 || minute > 59 || second < 0 ||
+      second > 59 + permit_leap) {
     return undefined_number();
   }
   double ordinal = ziran_days_from_civil(year, month, day);
@@ -119,54 +120,7 @@ static double parse_utc(zx_value text) {
     return undefined_number();
   }
   int fraction = length == 24 ? digits(text, 20, 23) : 0;
-  return fraction < 0 ? undefined_number() : timestamp_base(text) + fraction;
-}
-
-static double parse_rfc3339(zx_value text) {
-  int separator = (int)unit(text, 10);
-  if (separator != 'T' && separator != 't') {
-    return undefined_number();
-  }
-  double base = timestamp_base(text);
-  if (base != base) {
-    return undefined_number();
-  }
-  double length = zxv_length(text);
-  double at = 19;
-  int fraction = 0;
-  if ((int)unit(text, at) == '.') {
-    at++;
-    double first = at;
-    while (at < length) {
-      int digit = (int)unit(text, at) - '0';
-      if (digit < 0 || digit > 9) {
-        break;
-      }
-      if (at - first < 3) {
-        fraction = fraction * 10 + digit;
-      }
-      at++;
-    }
-    if (at == first) {
-      return undefined_number();
-    }
-    for (double used = at - first; used < 3; used++) {
-      fraction *= 10;
-    }
-  }
-  int sign = (int)unit(text, at);
-  if ((sign == 'Z' || sign == 'z') && at + 1 == length) {
-    return base + fraction;
-  }
-  if ((sign != '+' && sign != '-') || length - at != 6 ||
-      (int)unit(text, at + 3) != ':') {
-    return undefined_number();
-  }
-  int hours = digits(text, at + 1, at + 3), minutes = digits(text, at + 4, at + 6);
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
-    return undefined_number();
-  }
-  return base + fraction - (hours * 60 + minutes) * 60000.0 * (sign == '-' ? -1 : 1);
+  return fraction < 0 ? undefined_number() : timestamp_base(text, 0) + fraction;
 }
 
 static zx_value number_text(double value) {
@@ -223,6 +177,8 @@ static zx_value format_utc(double milliseconds) {
   }
   return zxv_concat(text, zxv_string("Z"));
 }
+
+#include "timestamps.h"
 
 static double local_field(zx_value local, const char *name) {
   return zxv_as_number(zxv_get(local, zxv_string(name)));
@@ -480,4 +436,16 @@ zx_value zx_time_local_instant(zx_value date, zx_value minute, zx_value fold) {
   return zxv_number(from_local_minute(checked_number(date, 0, "time.localInstant"),
                                       checked_number(minute, 1, "time.localInstant"),
                                       choice == 1));
+}
+
+zx_value zx_time_parse_iso_date(zx_value text) {
+  return zxv_number(parse_iso_date(checked_text(text, "time.parseIsoDate")));
+}
+
+zx_value zx_time_normalize_rfc3339(zx_value text) {
+  return utc_text(checked_text(text, "time.normalizeRfc3339"), 0);
+}
+
+zx_value zx_time_normalize_ixdtf(zx_value text) {
+  return utc_text(checked_text(text, "time.normalizeIxdtf"), 1);
 }

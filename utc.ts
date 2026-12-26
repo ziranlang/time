@@ -8,3 +8,5 @@ export const formatUtc: (milliseconds: number) => string = zx_time_format_utc as
 export const parseUtc: (text: string) => number = zx_time_parse_utc as (
   text: string
 ) => number;
+
+export { zx_time_parse_iso_date as parseIsoDate } from "./time.c";

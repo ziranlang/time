@@ -68,3 +68,9 @@ export declare function zx_time_local_instant(
   minute: number,
   fold: number
 ): number;
+
+export declare function zx_time_parse_iso_date(text: string): number;
+
+export declare function zx_time_normalize_rfc3339(text: string): string;
+
+export declare function zx_time_normalize_ixdtf(text: string): string;

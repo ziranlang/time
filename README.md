@@ -59,3 +59,21 @@ pthread handle can be validated safely. Other handles return ESRCH.
 
 Run `./ziran run modules/time/tests/posix.ts` on Linux to read the current
 thread clock. Python probes use an invalid clock ID for setter errors.
+
+## Timestamp precision
+
+`utc.parseIsoDate` accepts basic and extended calendar, ordinal and ISO week
+dates for years 0001–9999. It returns YYYYMMDD or NaN. `rfc3339.normalizeRfc3339`
+returns UTC text, preserving every fractional digit and the `:60` marker at
+announced leap seconds. Invalid input or a UTC year outside 0001–9999 returns
+an empty string. `parseRfc3339` keeps its numeric Unix millisecond contract.
+It truncates extra digits and maps an inserted second onto the following
+POSIX second. Leap validation uses the UTC transitions in IANA 2026f after
+applying the offset. Update the list when IERS announces a new leap second.
+
+`rfc3339.normalizeIxdtf` consumes RFC 9557 annotations. It uses the timestamp
+offset to select an instant and ignores elective display hints. Critical UTC,
+Etc/UTC, numeric offsets and gregory or iso8601 calendar tags are understood.
+Unsupported critical hints and conflicting critical offsets are rejected.
+The implementation uses the existing portable Gregorian and UTF-16 helpers.
+Host `strptime` cannot preserve arbitrary fractions or validate these annotations.
