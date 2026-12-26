@@ -1,6 +1,6 @@
-/** Basic iCalendar DATE or floating/UTC DATE-TIME in and out. Invalid input returns null. */
+// Generated from the ZX01 image descriptor table.
 export declare function expandRRule(
-  start: string,
-  rule: string,
-  limit: number
+  arg0: string,
+  arg1: string,
+  arg2: number
 ): string[] | null;

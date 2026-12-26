@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Expand iCalendar recurrence rules and convert dates to Julian and modern Thai Buddhist calendars.
 - Parse ISO ordinal and week dates and preserve precise fractions and announced leap seconds in UTC text, including annotated timestamps.
 
 - Linux programs can read POSIX clocks, resolution, thread CPU time and timezone names, and request clock updates subject to host permissions.

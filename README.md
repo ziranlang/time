@@ -77,3 +77,15 @@ Etc/UTC, numeric offsets and gregory or iso8601 calendar tags are understood.
 Unsupported critical hints and conflicting critical offsets are rejected.
 The implementation uses the existing portable Gregorian and UTF-16 helpers.
 Host `strptime` cannot preserve arbitrary fractions or validate these annotations.
+
+`civil.dayOfYear` is one-based. `julianDate` converts a Gregorian date to its
+proleptic Julian calendar date, while `julianDayNumber` gives the integer day
+number at noon. `buddhistDate` uses the modern Thai solar year offset (+543).
+These functions use the shared Gregorian ordinal and four-year Julian cycle.
+ICU 76.1 provides independent comparison data without a runtime dependency.
+
+`recurrence.expandRRule(start, rule, limit)` takes basic iCalendar dates or
+floating/UTC timestamps. It returns ordered strings or null for invalid input.
+Use `FREQ=MONTHLY;BYDAY=MO;BYSETPOS=-1;COUNT=3` for the last Monday of each
+month. The caller supplies an output bound even for rules without COUNT or
+UNTIL. Expansion stays in the supplied civil frame and does not resolve TZID.
