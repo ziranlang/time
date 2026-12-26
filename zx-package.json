@@ -31,6 +31,10 @@
       "source": "picker.ts",
       "kind": "library"
     },
+    "recurrence": {
+      "source": "recurrence.c",
+      "kind": "library"
+    },
     "rfc3339": {
       "source": "rfc3339.ts",
       "kind": "library"
