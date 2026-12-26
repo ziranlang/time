@@ -89,3 +89,13 @@ floating/UTC timestamps. It returns ordered strings or null for invalid input.
 Use `FREQ=MONTHLY;BYDAY=MO;BYSETPOS=-1;COUNT=3` for the last Monday of each
 month. The caller supplies an output bound even for rules without COUNT or
 UNTIL. Expansion stays in the supplied civil frame and does not resolve TZID.
+
+## IANA zone rules
+
+`tzif.h` shares the portable TZif parser originally implemented in
+`ziran/python-datetime` (BSD-3-Clause). Both ZoneInfo and Temporal use the
+same transition table and POSIX future rules. The host reads installed TZif
+files under system zone roots. It never changes the process time zone. Hosts
+without zone files cannot resolve named regions. The parser follows RFC 9636
+and the DST inference used by CPython 3.13.5 (PSF). The tests use IANA 2026f
+(public domain). No system calendar library is required for the calculations.

@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "clock-host.h"
 #include "zx/runtime.h"
+#include "zone-file.h"
 #include <errno.h>
 #include <string.h>
 #include <time.h>
@@ -138,6 +139,7 @@ static ZxValue monotonic(ZxRuntime *runtime, ZxValue self, const ZxValue *args,
 
 void zx_time_register(ZxRuntime *runtime, void *platform) {
   (void)platform;
+  zx_register_native(runtime, "time.zoneFile", zone_file);
   zx_register_native(runtime, "time.clock", clock_request);
   zx_register_native(runtime, "time.monotonicMilliseconds", monotonic);
 }

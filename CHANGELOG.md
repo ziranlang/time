@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Share IANA zone transitions and recurring daylight-saving rules across date libraries.
 - Expand iCalendar recurrence rules and convert dates to Julian and modern Thai Buddhist calendars.
 - Parse ISO ordinal and week dates and preserve precise fractions and announced leap seconds in UTC text, including annotated timestamps.
 
