@@ -57,6 +57,14 @@ the standard and daylight zone names, with 4 first calling `tzset`. Operation
 5 returns the CPU clock ID of the current thread. Only the current live
 pthread handle can be validated safely. Other handles return ESRCH.
 
+Operations 6 and 7 call the host's POSIX `clock_nanosleep` with a clock ID,
+whole seconds and nanoseconds. Use 6 for a duration or 7 for an absolute
+deadline. An interrupted duration returns EINTR followed by the remaining
+seconds and nanoseconds. Other errors retain the error number and message.
+Operation 8 reads the kernel timezone fields for `gettimeofday`. They are
+independent of the process timezone. These operations use Linux and Android
+system APIs directly, without importing an upstream implementation.
+
 Run `./ziran run modules/time/tests/posix.ts` on Linux to read the current
 thread clock. Python probes use an invalid clock ID for setter errors.
 

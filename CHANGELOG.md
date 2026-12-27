@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Linux and Android callers can wait on POSIX clock deadlines and read the kernel timezone fields.
 - Embedded apps can use calendar functions without requesting access to POSIX clocks.
 - Share IANA zone transitions and recurring daylight-saving rules across date libraries.
 - Expand iCalendar recurrence rules and convert dates to Julian and modern Thai Buddhist calendars.

@@ -1,3 +1,4 @@
+#define _DEFAULT_SOURCE 1
 #define _POSIX_C_SOURCE 200809L
 #include "clock-host.h"
 #include "zx/runtime.h"
@@ -7,6 +8,7 @@
 #include <time.h>
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
 #include <pthread.h>
+#include <sys/time.h>
 #endif
 
 static ZxValue text(ZxRuntime *r, const char *s) {
@@ -24,6 +26,16 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
   (void)self;
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
   double op = zx_check_number(args, n, 0, "time.clock");
+  if (op == 8) {
+    struct timeval tv;
+    struct timezone zone;
+    if (gettimeofday(&tv, &zone)) {
+      return failure(r, errno);
+    }
+    ZxValue info[] = {zx_number(0), zx_number(zone.tz_minuteswest),
+                      zx_number(zone.tz_dsttime)};
+    return zx_array(r, info, 3);
+  }
   if (op == 3 || op == 4) {
     if (op == 4) {
       tzset();
@@ -61,7 +73,7 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
       if (clock_getres(clock, &ts)) {
         return failure(r, errno);
       }
-    } else if (op == 2) {
+    } else if (op == 2 || op == 6 || op == 7) {
       double seconds = zx_check_number(args, n, 2, "time.clock");
       double nanos = zx_check_number(args, n, 3, "time.clock");
       double limit = sizeof(time_t) == 4 ? 0x1p31 : 0x1p63;
@@ -71,8 +83,23 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
       }
       ts.tv_sec = (time_t)seconds;
       ts.tv_nsec = (long)nanos;
-      if (clock_settime(clock, &ts)) {
-        return failure(r, errno);
+      if (op == 2) {
+        if (clock_settime(clock, &ts)) {
+          return failure(r, errno);
+        }
+      } else {
+        /* Relative sleeps can be interrupted. Only those calls have a
+         * meaningful remainder. Absolute deadlines keep the selected clock. */
+        struct timespec left = {0, 0};
+        int error = clock_nanosleep(clock, op == 7 ? TIMER_ABSTIME : 0, &ts, &left);
+        if (error == EINTR && op == 6) {
+          ZxValue remaining[] = {zx_number(error), zx_number(left.tv_sec),
+                                 zx_number(left.tv_nsec)};
+          return zx_array(r, remaining, 3);
+        }
+        if (error) {
+          return failure(r, error);
+        }
       }
     } else {
       return failure(r, EINVAL);
