@@ -6,8 +6,12 @@
 /* Expose only TZif data under system zone roots. Never switch the process TZ. */
 static ZxValue zone_file(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t n) {
   (void)self;
+#ifdef __EMSCRIPTEN__
+  static const char *roots[] = {"/ziran/time/zoneinfo/"};
+#else
   static const char *roots[] = {"/usr/share/zoneinfo/", "/usr/lib/zoneinfo/",
                                 "/usr/share/lib/zoneinfo/", "/etc/zoneinfo/"};
+#endif
   size_t len;
   char *key = zx_check_string(r, args, n, 0, &len, "time.zoneFile");
   FILE *f = NULL;
