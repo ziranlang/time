@@ -15,6 +15,10 @@
       "source": "civil.c",
       "kind": "library"
     },
+    "instants": {
+      "source": "instants.c",
+      "kind": "library"
+    },
     "clock": {
       "source": "clock.c",
       "kind": "library"
@@ -54,7 +58,7 @@
   },
   "hosts": {
     "native": "native.json",
-    "include": ["gregorian.h", "zone.h", "clock-host.h"]
+    "include": ["gregorian.h", "zone.h", "tzif.h", "clock-host.h"]
   },
   "assets": ["LICENSE"]
 }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Read TZif offsets and convert Unix seconds and normalized civil dates in compiled programs.
 - Web applications can read IANA time zone transitions from their packaged database.
 - Linux and Android callers can wait on POSIX clock deadlines and read the kernel timezone fields.
 - Embedded apps can use calendar functions without requesting access to POSIX clocks.
