@@ -4,7 +4,7 @@
   "license": "BSD-3-Clause",
   "description": "Dates, calendars, durations and time pickers.",
   "dependencies": {
-    "ziran/text": "adb0c2f157680f0ea14c5d81bd962aa987f50888"
+    "ziran/text": "345636a1d236c19d71758625c4bc080354120044"
   },
   "entries": {
     "calendar": {
