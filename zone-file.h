@@ -15,6 +15,11 @@ static ZxValue zone_file(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t
   size_t len;
   char *key = zx_check_string(r, args, n, 0, &len, "time.zoneFile");
   FILE *f = NULL;
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+  if (len == 5 && !memcmp(key, "Local", 5)) {
+    f = fopen("/etc/localtime", "rb");
+  }
+#endif
   if (len && len < 1024 && strlen(key) == len && key[0] != '/' && !strstr(key, "..") &&
       !strchr(key, '\\') && !strchr(key, ':')) {
     for (size_t i = 0; i < sizeof(roots) / sizeof(*roots) && !f; i++) {
