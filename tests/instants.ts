@@ -2,7 +2,11 @@ import { print } from "ziran";
 import * as instants from "../instants.c";
 
 export function main(): void {
-  const z = instants.parseZone(instants.readZone("America/New_York"));
+  const data = instants.readZone("America/New_York");
+  if (data === null || instants.readZone("Missing/Zone") !== null) {
+    throw Error("timezone lookup");
+  }
+  const z = instants.parseZone(data);
   const jan = instants.zoneAt(z, 1704067200);
   const july = instants.zoneAt(z, 1719792000);
   if (jan.offset !== -18000 || july.offset !== -14400 || jan.name !== "EST") {

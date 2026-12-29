@@ -32,6 +32,18 @@ static Value civil_fields(double seconds) {
 }
 
 static void zx_module_init(void) {
+  zxv_type_source(
+      "export interface ZoneOffset { offset: number; dst: number; name: string; }\n"
+      "export interface ZoneRules { before: ZoneOffset; at: number[]; trans: "
+      "ZoneOffset[]; }\n"
+      "export declare function readZone(key: string): string | null;\n"
+      "export declare function parseZone(data: string | number[] | Uint8Array): "
+      "ZoneRules;\n"
+      "export declare function zoneAt(zone: ZoneRules, seconds: number): ZoneOffset;\n"
+      "export declare function civilDays(year: number, month: number, day: number): "
+      "number;\n"
+      "export declare function civilFields(seconds: number): [number, number, number, "
+      "number];\n");
   zxv_export("readZone", zxv_callback(read_zone));
   zxv_export("parseZone", zxv_callback(parse_zone));
   zxv_export("zoneAt", zxv_callback(type_at));
