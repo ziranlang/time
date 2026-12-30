@@ -58,7 +58,7 @@
   },
   "hosts": {
     "native": "native.json",
-    "include": ["gregorian.h", "zone.h", "tzif.h", "clock-host.h"]
+    "include": ["gregorian.h", "zone.h", "tzif.h", "clock-host.h", "zone-file.h"]
   },
   "assets": ["LICENSE"]
 }
