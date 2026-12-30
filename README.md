@@ -68,6 +68,16 @@ system APIs directly, without importing an upstream implementation.
 Run `./ziran run modules/time/tests/posix.ts` on Linux to read the current
 thread clock. Python probes use an invalid clock ID for setter errors.
 
+## Web clock deadlines
+
+The web provider uses Emscripten libc `clock_getres` and `clock_nanosleep`
+for realtime and monotonic clocks. Operations 6 and 7 share duration validation
+with Linux. The wait is synchronous on the calling thread. Use asynchronous
+scheduling for long delays in interactive pages. The provider rejects other
+clock IDs for waits because the browser cannot honor Linux CPU clock deadlines.
+`tests/deadlines.ts` checks both clocks, relative waits, absolute deadlines
+and invalid arguments on Linux and in Chromium.
+
 ## Timestamp precision
 
 `utc.parseIsoDate` accepts basic and extended calendar, ordinal and ISO week

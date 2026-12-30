@@ -20,6 +20,31 @@ static ZxValue failure(ZxRuntime *r, int code) {
   return zx_array(r, result, 2);
 }
 
+#if defined(__linux__) || defined(__EMSCRIPTEN__)
+static ZxValue clock_wait(ZxRuntime *r, const ZxValue *args, size_t n, clockid_t clock,
+                          int absolute) {
+  double seconds = zx_check_number(args, n, 2, "time.clock");
+  double nanos = zx_check_number(args, n, 3, "time.clock");
+  double limit = sizeof(time_t) == 4 ? 0x1p31 : 0x1p63;
+  if (!(seconds >= 0 && seconds < limit && floor(seconds) == seconds && nanos >= 0 &&
+        nanos < 1e9 && floor(nanos) == nanos)) {
+    return failure(r, EINVAL);
+  }
+  struct timespec request = {(time_t)seconds, (long)nanos}, left = {0, 0};
+  int error = clock_nanosleep(clock, absolute ? TIMER_ABSTIME : 0, &request, &left);
+  if (error == EINTR && !absolute) {
+    ZxValue remaining[] = {zx_number(error), zx_number(left.tv_sec),
+                           zx_number(left.tv_nsec)};
+    return zx_array(r, remaining, 3);
+  }
+  if (error) {
+    return failure(r, error);
+  }
+  ZxValue result[] = {zx_number(0), zx_number(seconds), zx_number(nanos)};
+  return zx_array(r, result, 3);
+}
+#endif
+
 /* Keep seconds and nanoseconds separate across the numeric host boundary. */
 static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
                              size_t n) {
@@ -73,7 +98,9 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
       if (clock_getres(clock, &ts)) {
         return failure(r, errno);
       }
-    } else if (op == 2 || op == 6 || op == 7) {
+    } else if (op == 6 || op == 7) {
+      return clock_wait(r, args, n, clock, op == 7);
+    } else if (op == 2) {
       double seconds = zx_check_number(args, n, 2, "time.clock");
       double nanos = zx_check_number(args, n, 3, "time.clock");
       double limit = sizeof(time_t) == 4 ? 0x1p31 : 0x1p63;
@@ -83,23 +110,8 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
       }
       ts.tv_sec = (time_t)seconds;
       ts.tv_nsec = (long)nanos;
-      if (op == 2) {
-        if (clock_settime(clock, &ts)) {
-          return failure(r, errno);
-        }
-      } else {
-        /* Relative sleeps can be interrupted. Only those calls have a
-         * meaningful remainder. Absolute deadlines keep the selected clock. */
-        struct timespec left = {0, 0};
-        int error = clock_nanosleep(clock, op == 7 ? TIMER_ABSTIME : 0, &ts, &left);
-        if (error == EINTR && op == 6) {
-          ZxValue remaining[] = {zx_number(error), zx_number(left.tv_sec),
-                                 zx_number(left.tv_nsec)};
-          return zx_array(r, remaining, 3);
-        }
-        if (error) {
-          return failure(r, error);
-        }
+      if (clock_settime(clock, &ts)) {
+        return failure(r, errno);
       }
     } else {
       return failure(r, EINVAL);
@@ -111,6 +123,26 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
   /* Existing portable wall, monotonic and process clocks remain available
      even where POSIX clock IDs and setters are absent. */
   double op = zx_check_number(args, n, 0, "time.clock");
+#ifdef __EMSCRIPTEN__
+  /* Emscripten supports these two clocks for both reads and deadlines.
+   * Its sleep implementation does not validate arbitrary Linux clock IDs. */
+  if (op == 1 || op == 6 || op == 7) {
+    double id = zx_check_number(args, n, 1, "time.clock");
+    if (id != CLOCK_MONOTONIC && id != CLOCK_REALTIME) {
+      return failure(r, EINVAL);
+    }
+    if (op != 1) {
+      return clock_wait(r, args, n, (clockid_t)id, op == 7);
+    }
+    struct timespec resolution;
+    if (clock_getres((clockid_t)id, &resolution)) {
+      return failure(r, errno);
+    }
+    ZxValue result[] = {zx_number(0), zx_number(resolution.tv_sec),
+                        zx_number(resolution.tv_nsec)};
+    return zx_array(r, result, 3);
+  }
+#endif
   if (op != 0) {
     return failure(r, ENOSYS);
   }
