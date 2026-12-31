@@ -85,6 +85,11 @@ and invalid arguments on Linux and in Chromium.
 
 ## Timestamp precision
 
+`utc.formatUtc` and native `zx_format_utc` in `utc-format.h` share the existing
+Gregorian calendar arithmetic and a 25-byte ASCII buffer. The default omits
+zero milliseconds. Native callers can retain `.000` for fixed-width records.
+The formatter requires no locale, platform date library or external code.
+
 `utc.parseIsoDate` accepts basic and extended calendar, ordinal and ISO week
 dates for years 0001–9999. It returns YYYYMMDD or NaN. `rfc3339.normalizeRfc3339`
 returns UTC text, preserving every fractional digit and the `:60` marker at

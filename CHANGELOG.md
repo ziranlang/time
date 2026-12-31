@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Native callers can format UTC timestamps with fixed or optional milliseconds.
 - Wall clock reads preserve fractional ticks near second boundaries on Windows and web.
 - Web programs can wait on realtime and monotonic deadlines and read each clock’s resolution.
 - Read TZif offsets and convert Unix seconds and normalized civil dates with typed calendar and time zone functions.

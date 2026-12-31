@@ -1,5 +1,5 @@
 #include "../text/diagnostic.h"
-#include "gregorian.h"
+#include "utc-format.h"
 #include "zone.h"
 #include <math.h>
 #include <stddef.h>
@@ -127,55 +127,10 @@ static zx_value number_text(double value) {
   return zxv_to_string(zxv_number(value));
 }
 
-static zx_value two_digit(double value) {
-  return value < 10 ? zxv_concat(zxv_string("0"), number_text(value))
-                    : number_text(value);
-}
-
-static zx_value three_digit(double value) {
-  if (value < 10) {
-    return zxv_concat(zxv_string("00"), number_text(value));
-  }
-  return value < 100 ? zxv_concat(zxv_string("0"), number_text(value))
-                     : number_text(value);
-}
-
-static zx_value four_digit(double value) {
-  if (value < 10) {
-    return zxv_concat(zxv_string("000"), number_text(value));
-  }
-  if (value < 100) {
-    return zxv_concat(zxv_string("00"), number_text(value));
-  }
-  return value < 1000 ? zxv_concat(zxv_string("0"), number_text(value))
-                      : number_text(value);
-}
-
-/* Formats four-digit years and includes milliseconds when nonzero. */
 static zx_value format_utc(double milliseconds) {
-  if (floor(milliseconds) != milliseconds || milliseconds < -62135596800000.0 ||
-      milliseconds > 253402300799999.0) {
-    return zxv_string("");
-  }
-  double ordinal = floor(milliseconds / 86400000);
-  int date = (int)ziran_calendar_date(ordinal);
-  int time = (int)(milliseconds - ordinal * 86400000);
-  int seconds = time / 1000, fraction = time % 1000;
-  zx_value text = zxv_concat(four_digit(date / 10000), zxv_string("-"));
-  text = zxv_concat(text, two_digit(date / 100 % 100));
-  text = zxv_concat(text, zxv_string("-"));
-  text = zxv_concat(text, two_digit(date % 100));
-  text = zxv_concat(text, zxv_string("T"));
-  text = zxv_concat(text, two_digit(seconds / 3600));
-  text = zxv_concat(text, zxv_string(":"));
-  text = zxv_concat(text, two_digit(seconds / 60 % 60));
-  text = zxv_concat(text, zxv_string(":"));
-  text = zxv_concat(text, two_digit(seconds % 60));
-  if (fraction) {
-    text = zxv_concat(text, zxv_string("."));
-    text = zxv_concat(text, three_digit(fraction));
-  }
-  return zxv_concat(text, zxv_string("Z"));
+  char text[25];
+  zx_format_utc(text, milliseconds, 0);
+  return zxv_string(text);
 }
 
 #include "timestamps.h"
