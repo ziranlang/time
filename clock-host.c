@@ -49,8 +49,17 @@ static ZxValue clock_wait(ZxRuntime *r, const ZxValue *args, size_t n, clockid_t
 static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
                              size_t n) {
   (void)self;
-#if defined(__linux__) && !defined(__EMSCRIPTEN__)
   double op = zx_check_number(args, n, 0, "time.clock");
+  if (op == 0 && zx_check_number(args, n, 1, "time.clock") == 0) {
+    int64_t seconds;
+    long nanos;
+    if (!zx_time_read_realtime(&seconds, &nanos)) {
+      return failure(r, errno);
+    }
+    ZxValue result[] = {zx_number(0), zx_number(seconds), zx_number(nanos)};
+    return zx_array(r, result, 3);
+  }
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
   if (op == 8) {
     struct timeval tv;
     struct timezone zone;
@@ -122,7 +131,6 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
 #else
   /* Existing portable wall, monotonic and process clocks remain available
      even where POSIX clock IDs and setters are absent. */
-  double op = zx_check_number(args, n, 0, "time.clock");
 #ifdef __EMSCRIPTEN__
   /* Emscripten supports these two clocks for both reads and deadlines.
    * Its sleep implementation does not validate arbitrary Linux clock IDs. */
@@ -160,21 +168,6 @@ static ZxValue clock_request(ZxRuntime *r, ZxValue self, const ZxValue *args,
       return failure(r, EIO);
     }
     seconds = (double)ticks / CLOCKS_PER_SEC;
-  } else if (id == 0) {
-#ifdef _WIN32
-    FILETIME ft;
-    GetSystemTimeAsFileTime(&ft);
-    ULARGE_INTEGER ticks;
-    ticks.LowPart = ft.dwLowDateTime;
-    ticks.HighPart = ft.dwHighDateTime;
-    seconds = ((double)ticks.QuadPart - 116444736000000000.0) / 10000000;
-#else
-    struct timespec ts;
-    if (clock_gettime(CLOCK_REALTIME, &ts)) {
-      return failure(r, errno);
-    }
-    seconds = ts.tv_sec + ts.tv_nsec / 1e9;
-#endif
   } else {
     return failure(r, ENOSYS);
   }

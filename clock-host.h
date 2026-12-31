@@ -2,16 +2,38 @@
 #define ZIRAN_TIME_CLOCK_HOST_H
 
 #include <math.h>
+#include <stdint.h>
+#include <time.h>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #elif defined(_WIN32)
 #include <windows.h>
-#else
-#include <time.h>
 #endif
 
+/* Signed Unix seconds rounded down, with a nonnegative fractional part.
+ * Split before conversion so subsecond ticks never round into the next second. */
+static inline int zx_time_read_realtime(int64_t *seconds, long *nanoseconds) {
+#ifdef _WIN32
+  FILETIME ft;
+  ULARGE_INTEGER ticks;
+  GetSystemTimeAsFileTime(&ft);
+  ticks.LowPart = ft.dwLowDateTime;
+  ticks.HighPart = ft.dwHighDateTime;
+  *seconds = (int64_t)(ticks.QuadPart / 10000000) - INT64_C(11644473600);
+  *nanoseconds = (long)(ticks.QuadPart % 10000000) * 100;
+#else
+  struct timespec reading;
+  if (clock_gettime(CLOCK_REALTIME, &reading)) {
+    return 0;
+  }
+  *seconds = reading.tv_sec;
+  *nanoseconds = reading.tv_nsec;
+#endif
+  return 1;
+}
+
 /* Host I/O only. This clock has no relationship to civil time or the epoch. */
-static int zx_time_read_monotonic(double *milliseconds) {
+static inline int zx_time_read_monotonic(double *milliseconds) {
   double value;
 #ifdef __EMSCRIPTEN__
   value = emscripten_get_now();

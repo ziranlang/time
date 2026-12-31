@@ -12,6 +12,11 @@ It shares one portable C99 entry and does not substitute wall time. These are
 existing platform APIs; no third-party clock implementation was copied. Calendar
 algorithms and their existing public APIs remain in their established C99 files.
 
+The same host header exposes `zx_time_read_realtime` to native clients of
+`clockRequest(0, 0)`. Both use the platform wall clock and split signed Unix
+seconds from nanoseconds before any floating-point conversion. Windows uses
+100 ns FILETIME ticks. POSIX hosts use `CLOCK_REALTIME`.
+
 From the SDK checkout, run `./ziran run modules/time/tests/clock.ts` to exercise
 the direct entry and the existing `time` import on the real host.
 
